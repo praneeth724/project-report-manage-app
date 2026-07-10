@@ -131,8 +131,8 @@ npm run dev
 Add an Anthropic API key to `backend/.env`:
 
 ```env
-ANTHROPIC_API_KEY=sk-ant-...
-ANTHROPIC_MODEL=claude-opus-4-8
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-2.5-flash
 ```
 
 Restart the backend; the chat widget on the manager dashboard becomes live.
