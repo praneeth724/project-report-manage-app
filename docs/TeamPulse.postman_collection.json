@@ -1,0 +1,331 @@
+{
+  "info": {
+    "name": "TeamPulse API - Weekly Report Generator & Team Dashboard",
+    "description": "Full REST API collection for TeamPulse.\n\nHow to use:\n1. Set the `baseUrl` variable (defaults to http://localhost:4000/api).\n2. Run `Auth > Login (manager)` or `Auth > Login (member)` - the token is saved automatically to the `token` collection variable.\n3. All other requests use Bearer {{token}} automatically.\n\nRole-based access: /team/*, /users/* and /assistant/* endpoints require a MANAGER token.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000/api" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.token) pm.collectionVariables.set('token', data.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"New Member\",\n  \"email\": \"new.member@teampulse.dev\",\n  \"password\": \"Password123!\",\n  \"role\": \"MEMBER\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/register", "host": ["{{baseUrl}}"], "path": ["auth", "register"] }
+          }
+        },
+        {
+          "name": "Login (manager)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.token) pm.collectionVariables.set('token', data.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"manager@teampulse.dev\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Login (member)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.token) pm.collectionVariables.set('token', data.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"kavindu@teampulse.dev\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Current user (me)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/auth/me", "host": ["{{baseUrl}}"], "path": ["auth", "me"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reports (member)",
+      "item": [
+        {
+          "name": "List my reports",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/reports/my", "host": ["{{baseUrl}}"], "path": ["reports", "my"] }
+          }
+        },
+        {
+          "name": "Create report",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"weekStart\": \"2026-07-06\",\n  \"projectId\": 1,\n  \"tasksCompleted\": \"Implemented login page\\nFixed checkout bug\\nReviewed 3 PRs\",\n  \"tasksPlanned\": \"Finish payment integration\\nStart writing tests\",\n  \"blockers\": \"Waiting for staging credentials\",\n  \"hoursWorked\": 40,\n  \"notes\": \"Demo: https://example.com\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/reports", "host": ["{{baseUrl}}"], "path": ["reports"] }
+          }
+        },
+        {
+          "name": "Get report by id",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/reports/1", "host": ["{{baseUrl}}"], "path": ["reports", "1"] }
+          }
+        },
+        {
+          "name": "Update report",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tasksCompleted\": \"Implemented login page\\nFixed checkout bug\\nReviewed 5 PRs\",\n  \"hoursWorked\": 42\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/reports/1", "host": ["{{baseUrl}}"], "path": ["reports", "1"] }
+          }
+        },
+        {
+          "name": "Submit report",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/reports/1/submit", "host": ["{{baseUrl}}"], "path": ["reports", "1", "submit"] }
+          }
+        },
+        {
+          "name": "Delete report",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/reports/1", "host": ["{{baseUrl}}"], "path": ["reports", "1"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Projects",
+      "item": [
+        {
+          "name": "List projects",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/projects", "host": ["{{baseUrl}}"], "path": ["projects"] }
+          }
+        },
+        {
+          "name": "Create project (manager)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Mobile App\",\n  \"description\": \"iOS and Android client\",\n  \"color\": \"#0ea5e9\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/projects", "host": ["{{baseUrl}}"], "path": ["projects"] }
+          }
+        },
+        {
+          "name": "Update project (manager)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"iOS, Android and web clients\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/projects/1", "host": ["{{baseUrl}}"], "path": ["projects", "1"] }
+          }
+        },
+        {
+          "name": "Assign members (manager)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"userIds\": [2, 3]\n}" },
+            "url": { "raw": "{{baseUrl}}/projects/1/members", "host": ["{{baseUrl}}"], "path": ["projects", "1", "members"] }
+          }
+        },
+        {
+          "name": "Delete project (manager)",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/projects/1", "host": ["{{baseUrl}}"], "path": ["projects", "1"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Team & Dashboard (manager)",
+      "item": [
+        {
+          "name": "Team reports (all filters)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/team/reports?week=2026-07-06&userId=2&projectId=1&status=SUBMITTED",
+              "host": ["{{baseUrl}}"],
+              "path": ["team", "reports"],
+              "query": [
+                { "key": "week", "value": "2026-07-06", "description": "Exact week (any date in the week)" },
+                { "key": "userId", "value": "2", "description": "Filter by team member", "disabled": false },
+                { "key": "projectId", "value": "1", "description": "Filter by project/category" },
+                { "key": "status", "value": "SUBMITTED", "description": "DRAFT or SUBMITTED" },
+                { "key": "from", "value": "2026-06-01", "description": "Date range start (use instead of week)", "disabled": true },
+                { "key": "to", "value": "2026-07-06", "description": "Date range end", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Submission status per member",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/team/status?week=2026-07-06",
+              "host": ["{{baseUrl}}"],
+              "path": ["team", "status"],
+              "query": [{ "key": "week", "value": "2026-07-06" }]
+            }
+          }
+        },
+        {
+          "name": "Dashboard overview",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/team/dashboard/overview?week=2026-07-06",
+              "host": ["{{baseUrl}}"],
+              "path": ["team", "dashboard", "overview"],
+              "query": [{ "key": "week", "value": "2026-07-06" }]
+            }
+          }
+        },
+        {
+          "name": "Tasks completed trend",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/team/dashboard/trend?weeks=8",
+              "host": ["{{baseUrl}}"],
+              "path": ["team", "dashboard", "trend"],
+              "query": [{ "key": "weeks", "value": "8" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users (manager)",
+      "item": [
+        {
+          "name": "List users",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/users", "host": ["{{baseUrl}}"], "path": ["users"] }
+          }
+        },
+        {
+          "name": "Change user role",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"role\": \"MANAGER\"\n}" },
+            "url": { "raw": "{{baseUrl}}/users/2/role", "host": ["{{baseUrl}}"], "path": ["users", "2", "role"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "AI Assistant (manager)",
+      "item": [
+        {
+          "name": "Assistant status",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/assistant/status", "host": ["{{baseUrl}}"], "path": ["assistant", "status"] }
+          }
+        },
+        {
+          "name": "Chat",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"What did the team work on last week?\",\n  \"history\": []\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/assistant/chat", "host": ["{{baseUrl}}"], "path": ["assistant", "chat"] }
+          }
+        }
+      ]
+    }
+  ]
+}
